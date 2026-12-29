@@ -1,0 +1,21 @@
+﻿{% extends "base.html" %}
+{% block title %}New post · Forum · News X Forum{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Create a forum post</h1>
+
+{% if news %}
+  <div class="alert alert-info">
+    This post will be linked to: <strong>{{ news.title }}</strong>
+  </div>
+{% endif %}
+
+<form method="post">
+  {% csrf_token %}
+  {% if news %}
+    <input type="hidden" name="news_id" value="{{ news.pk }}">
+  {% endif %}
+  {{ form.as_p }}
+  <button type="submit" class="btn btn-primary">Create post</button>
+  <a class="btn btn-outline-secondary" href="{% url 'forum:list' %}">Cancel</a>
+</form>
+{% endblock %}

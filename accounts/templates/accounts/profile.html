@@ -1,0 +1,18 @@
+﻿{% extends "base.html" %}
+{% block title %}Profile · News X Forum{% endblock %}
+{% block content %}
+<h1 class="h3">Profile</h1>
+<ul class="list-group mb-3">
+  <li class="list-group-item"><strong>Username:</strong> {{ user.username }}</li>
+  <li class="list-group-item"><strong>Email:</strong> {{ user.email|default:"(not set)" }}</li>
+  <li class="list-group-item">
+    <strong>Premium access:</strong>
+    {% if access.has_premium %}
+      <span class="badge text-bg-success">Active</span>
+      {% if access.premium_since %}<span class="text-muted small">(since {{ access.premium_since|date:"Y-m-d H:i" }})</span>{% endif %}
+    {% else %}
+      <span class="badge text-bg-secondary">No</span>
+    {% endif %}
+  </li>
+</ul>
+{% endblock %}

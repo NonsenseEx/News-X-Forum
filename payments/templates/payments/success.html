@@ -1,0 +1,9 @@
+﻿{% extends "base.html" %}
+{% block title %}Payment successful · News X Forum{% endblock %}
+{% block content %}
+<div class="alert alert-success">
+  <h1 class="h4">Payment successful</h1>
+  <p class="mb-0">Thank you. Your premium access will be activated after webhook confirmation.</p>
+</div>
+<a class="btn btn-primary" href="{% url 'news:list' %}">Back to news</a>
+{% endblock %}

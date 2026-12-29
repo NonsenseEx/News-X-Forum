@@ -1,0 +1,39 @@
+﻿{% extends "base.html" %}
+{% block title %}Home · News X Forum{% endblock %}
+{% block content %}
+<div class="p-4 bg-light rounded mb-4">
+  <h1 class="display-6">News X Forum</h1>
+  <p class="lead mb-0">Latest headlines and community discussions in one place.</p>
+</div>
+
+<div class="row">
+  <div class="col-lg-8">
+    <h2 class="h4 mb-3">Latest news</h2>
+    {% for item in latest_news %}
+      <div class="card mb-3">
+        <div class="card-body">
+          <h3 class="h5 card-title"><a href="{% url 'news:detail' item.pk %}">{{ item.title }}</a></h3>
+          <p class="card-text text-muted small">{{ item.source_name }} · {{ item.published_at|date:"Y-m-d H:i" }}</p>
+          <p class="card-text">{{ item.description|truncatewords:30 }}</p>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-muted">No news yet. Run <code>python manage.py fetch_news</code>.</p>
+    {% endfor %}
+  </div>
+
+  <div class="col-lg-4">
+    <h2 class="h4 mb-3">Latest forum posts</h2>
+    <ul class="list-group">
+      {% for post in latest_posts %}
+        <li class="list-group-item">
+          <a href="{% url 'forum:detail' post.pk %}">{{ post.title }}</a>
+          <div class="small text-muted">by {{ post.author.username }}</div>
+        </li>
+      {% empty %}
+        <li class="list-group-item text-muted">No posts yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+﻿{% extends "base.html" %}
+{% block title %}Payment cancelled · News X Forum{% endblock %}
+{% block content %}
+<div class="alert alert-warning">
+  <h1 class="h4">Payment cancelled</h1>
+  <p class="mb-0">No charge was made. You can try again anytime.</p>
+</div>
+<a class="btn btn-secondary" href="{% url 'news:list' %}">Back to news</a>
+{% endblock %}
