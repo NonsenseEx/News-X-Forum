@@ -42,3 +42,31 @@ class Comment(models.Model):
 
     def __str__(self):
         return f"Comment by {self.user} on news #{self.news_id}"
+
+
+class Reaction(models.Model):
+    class Value(models.TextChoices):
+        HEART = "heart", "Coraz?n"
+        BROKEN = "broken_heart", "Coraz?n roto"
+        PURPLE = "purple_heart", "Coraz?n morado"
+
+    news = models.ForeignKey(
+        News,
+        on_delete=models.CASCADE,
+        related_name="reactions",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="news_reactions",
+    )
+    value = models.CharField(max_length=20, choices=Value.choices)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["news", "user"], name="unique_news_user_reaction"),
+        ]
+
+    def __str__(self):
+        return f"{self.user} {self.value} on news #{self.news_id}"

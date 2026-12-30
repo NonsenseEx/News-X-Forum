@@ -1,9 +1,34 @@
 ﻿{% extends "base.html" %}
-{% block title %}Pago exitoso · News X Forum{% endblock %}
+{% block title %}Pago confirmado · News X Forum{% endblock %}
 {% block content %}
 <div class="pricing-panel">
-  <h1 class="mb-3 status-success"><span class="icon-check" aria-hidden="true"></span>Pago confirmado</h1>
-  <p class="text-secondary mb-3">Gracias. Tu acceso premium se activará al confirmarse el webhook de pago.</p>
-  <a class="btn btn-primary" href="{% url 'news:list' %}">Volver a noticias</a>
+  <p class="text-secondary small mb-2">Acceso premium News X Forum</p>
+
+  {% if access.has_premium %}
+    <h1 class="mb-3 status-success"><span class="icon-check" aria-hidden="true"></span>Acceso premium activado</h1>
+    <p class="text-secondary mb-4">Tu pago simulado fue confirmado. Ya puedes comentar y usar el corazón morado.</p>
+  {% else %}
+    <h1 class="mb-3">Acceso no activo</h1>
+    <p class="text-secondary mb-4">No se encontró una activación de premium para esta cuenta.</p>
+  {% endif %}
+
+  {% if order %}
+    <div class="card mb-4">
+      <p class="mb-1 text-muted small">Número de orden</p>
+      <p class="price mb-3">#{{ order.pk }}</p>
+      <ul class="list-unstyled mb-0 small">
+        <li><span class="text-muted">Monto:</span> {{ price_label }}</li>
+        <li><span class="text-muted">Estado:</span> <span class="status-success">Pagada (simulada)</span></li>
+        {% if order.news %}
+          <li><span class="text-muted">Origen:</span> {{ order.news.title|truncatechars:80 }}</li>
+        {% endif %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-primary" href="{% url 'news:list' %}">Ir a noticias</a>
+    <a class="btn btn-secondary" href="{% url 'accounts:profile' %}">Ver mi perfil</a>
+  </div>
 </div>
 {% endblock %}

@@ -3,7 +3,11 @@
 {% block content %}
 <div class="pricing-panel">
   <h1 class="mb-3 status-danger">Pago cancelado</h1>
-  <p class="text-secondary mb-3">No se realizó ningún cargo. Puedes intentarlo de nuevo cuando quieras.</p>
-  <a class="btn btn-secondary" href="{% url 'news:list' %}">Volver a noticias</a>
+  <p class="text-secondary mb-3">No se realizó ningún cargo (flujo simulado). Puedes intentarlo de nuevo cuando quieras.</p>
+
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-cta" href="{% url 'payments:checkout' %}">Ir al checkout</a>
+    <a class="btn btn-secondary" href="{% url 'news:list' %}">Volver a noticias</a>
+  </div>
 </div>
 {% endblock %}

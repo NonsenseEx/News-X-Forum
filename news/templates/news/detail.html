@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}{{ news.title }} · News X Forum{% endblock %}
+{% block title %}{{ news.title }} ? News X Forum{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'news/css/bento.css' %}">
@@ -10,9 +10,8 @@
 {% block content %}
 <article class="mb-4">
   <p class="text-muted mb-1 small">
-    {{ news.source_name|default:"Fuente desconocida" }}{% if news.published_at %} · {{ news.published_at|date:"Y-m-d H:i" }}{% endif %}
+    {{ news.source_name|default:"Fuente desconocida" }}{% if news.published_at %} ? {{ news.published_at|date:"Y-m-d H:i" }}{% endif %}
     {% if news.category %}<span class="badge text-bg-secondary ms-2">{{ news.category }}</span>{% endif %}
-    {% if news.is_premium %}<span class="badge-premium ms-1">Premium</span>{% endif %}
   </p>
 
   <h1>{{ news.title }}</h1>
@@ -32,17 +31,7 @@
   {% endif %}
 
   {% if news.content %}
-    {% if can_view_full_content %}
-      <div class="mb-3">{{ news.content|linebreaks }}</div>
-    {% else %}
-      <div class="card mb-3">
-        <p class="mb-2"><strong>Contenido premium</strong></p>
-        <p class="text-secondary mb-3">Esta noticia es premium. Ya puedes leer el extracto; desbloquea el acceso para ver la lectura completa.</p>
-        <a class="btn btn-cta" href="{% url 'payments:checkout' news.pk %}">
-          Desbloquear lectura completa
-        </a>
-      </div>
-    {% endif %}
+    <div class="mb-3">{{ news.content|linebreaks }}</div>
   {% endif %}
 
   {% if news.url %}
@@ -51,18 +40,46 @@
     </p>
   {% endif %}
 
-  <div class="d-flex gap-2 my-3 flex-wrap">
+  <div class="d-flex gap-2 my-3 flex-wrap align-items-center">
     <a class="btn btn-secondary btn-sm" href="{% url 'forum:create' %}?news_id={{ news.pk }}">
       Discutir en el foro
     </a>
-
-    {% if news.is_premium and not has_premium_access %}
-      <a class="btn btn-cta btn-sm" href="{% url 'payments:checkout' news.pk %}">
-        Desbloquear lectura completa
-      </a>
-    {% endif %}
   </div>
 </article>
+
+<section class="card mb-4">
+  <h2 class="h5 mb-3">Reacciones</h2>
+  <div class="d-flex gap-2 flex-wrap">
+    <form method="post" action="{% url 'news:react' news.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="value" value="heart">
+      <button type="submit" class="btn {% if user_reaction == 'heart' %}btn-primary{% else %}btn-secondary{% endif %}">
+        ? <span class="ms-1">{{ reaction_counts.heart_count }}</span>
+      </button>
+    </form>
+
+    <form method="post" action="{% url 'news:react' news.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="value" value="broken_heart">
+      <button type="submit" class="btn {% if user_reaction == 'broken_heart' %}btn-primary{% else %}btn-secondary{% endif %}">
+        ?? <span class="ms-1">{{ reaction_counts.broken_count }}</span>
+      </button>
+    </form>
+
+    <form method="post" action="{% url 'news:react' news.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="value" value="purple_heart">
+      <button type="submit" class="btn {% if user_reaction == 'purple_heart' %}btn-primary{% else %}btn-secondary{% endif %}" {% if not has_premium_access %}title="Exclusivo para usuarios premium"{% endif %}>
+        ?? <span class="ms-1">{{ reaction_counts.purple_count }}</span>
+      </button>
+    </form>
+  </div>
+  {% if not user.is_authenticated %}
+    <p class="text-muted small mt-3 mb-0"><a href="{% url 'accounts:login' %}?next={{ request.path }}">Inicia sesi?n</a> para reaccionar.</p>
+  {% elif not has_premium_access %}
+    <p class="text-muted small mt-3 mb-0">El coraz?n morado es exclusivo para usuarios premium.</p>
+  {% endif %}
+</section>
 
 <hr class="my-4">
 
@@ -73,28 +90,36 @@
     <div class="comment">
       <div class="mb-1">
         <span class="comment__author">{{ comment.user.username }}</span>
-        <span class="comment__date"> · {{ comment.created_at|date:"Y-m-d H:i" }}</span>
+        <span class="comment__date"> ? {{ comment.created_at|date:"Y-m-d H:i" }}</span>
       </div>
       <div class="comment__body">{{ comment.body|linebreaks }}</div>
     </div>
   {% empty %}
-    <p class="text-muted">Aún no hay comentarios. Sé el primero en comentar.</p>
+    <p class="text-muted">A?n no hay comentarios.</p>
   {% endfor %}
 </section>
 
 <section class="mt-4">
   <h3 class="mb-3">Agregar un comentario</h3>
 
-  {% if user.is_authenticated %}
+  {% if not user.is_authenticated %}
+    <p class="text-muted">
+      <a href="{% url 'accounts:login' %}?next={{ request.path }}">Inicia sesi?n</a> para participar.
+    </p>
+  {% elif has_premium_access %}
     <form method="post" novalidate>
       {% csrf_token %}
       {{ form.as_p }}
       <button type="submit" class="btn btn-primary">Publicar comentario</button>
     </form>
   {% else %}
-    <p class="text-muted">
-      <a href="{% url 'accounts:login' %}?next={{ request.path }}">Inicia sesión</a> para publicar un comentario.
-    </p>
+    <div class="card">
+      <p class="mb-2"><strong>Los comentarios son exclusivos para usuarios premium.</strong></p>
+      <p class="text-secondary mb-3">El contenido es p?blico, pero para comentar necesitas acceso premium (USD 1.00, pago ?nico simulado).</p>
+      <div>
+        <a class="btn btn-cta" href="{% url 'payments:checkout_news' news.pk %}">Obtener acceso premium</a>
+      </div>
+    </div>
   {% endif %}
 </section>
 {% endblock %}

@@ -1,6 +1,6 @@
-﻿from django.contrib import admin
+from django.contrib import admin
 
-from .models import Comment, News
+from .models import Comment, News, Reaction
 
 
 @admin.register(News)
@@ -15,3 +15,10 @@ class CommentAdmin(admin.ModelAdmin):
     list_display = ("news", "user", "created_at", "is_active")
     list_filter = ("is_active",)
     search_fields = ("body", "user__username")
+
+
+@admin.register(Reaction)
+class ReactionAdmin(admin.ModelAdmin):
+    list_display = ("news", "user", "value", "created_at")
+    list_filter = ("value",)
+    search_fields = ("user__username", "news__title")

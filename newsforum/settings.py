@@ -94,6 +94,7 @@ LOGOUT_REDIRECT_URL = "core:home"
 # External services (loaded from .env; never hardcode secrets)
 GNEWS_API_KEY = env("GNEWS_API_KEY", default="")
 GNEWS_COUNTRY = env("GNEWS_COUNTRY", default="cl")  # used for "politica" (nation)
-STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", default="")
-STRIPE_PUBLISHABLE_KEY = env("STRIPE_PUBLISHABLE_KEY", default="")
-STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", default="")
+
+# Pago simulado local (sin dinero real / sin Stripe)
+# Si defines PREMIUM_ACCESS_KEY, el usuario debe ingresarla para activar premium.
+PREMIUM_ACCESS_KEY = env("PREMIUM_ACCESS_KEY", default="")

@@ -1,13 +1,21 @@
-﻿from django.contrib import messages
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
 from payments.models import UserAccess
 
 from .categories import resolve_category
 from .forms import CommentForm
-from .models import News
+from .models import News, Reaction
+
+
+def _has_premium(user) -> bool:
+    if not user.is_authenticated:
+        return False
+    return UserAccess.objects.filter(user=user, has_premium=True).exists()
 
 
 def news_list(request):
@@ -38,12 +46,16 @@ def news_list(request):
 def news_detail(request, pk):
     news = get_object_or_404(News, pk=pk)
     comments = news.comments.filter(is_active=True).select_related("user")
+    has_premium_access = _has_premium(request.user)
 
     if request.method == "POST":
-        # Login is required to comment (page itself remains public).
         if not request.user.is_authenticated:
-            messages.error(request, "You must be logged in to comment.")
+            messages.error(request, "Debes iniciar sesi?n para comentar.")
             return redirect("accounts:login")
+
+        if not has_premium_access:
+            messages.error(request, "Necesitas acceso premium para comentar.")
+            return redirect("payments:checkout_news", news_pk=news.pk)
 
         form = CommentForm(request.POST)
         if form.is_valid():
@@ -51,20 +63,23 @@ def news_detail(request, pk):
             comment.news = news
             comment.user = request.user
             comment.save()
-            messages.success(request, "Comment posted.")
+            messages.success(request, "Comentario publicado.")
             return redirect("news:detail", pk=news.pk)
     else:
         form = CommentForm()
 
-    # Premium gate: only users with active premium access can read full premium content.
-    has_premium_access = False
+    counts = news.reactions.aggregate(
+        heart_count=Count("id", filter=Q(value=Reaction.Value.HEART)),
+        broken_count=Count("id", filter=Q(value=Reaction.Value.BROKEN)),
+        purple_count=Count("id", filter=Q(value=Reaction.Value.PURPLE)),
+    )
+    user_reaction = None
     if request.user.is_authenticated:
-        has_premium_access = UserAccess.objects.filter(
-            user=request.user,
-            has_premium=True,
-        ).exists()
-
-    can_view_full_content = (not news.is_premium) or has_premium_access
+        user_reaction = (
+            news.reactions.filter(user=request.user)
+            .values_list("value", flat=True)
+            .first()
+        )
 
     return render(
         request,
@@ -73,7 +88,39 @@ def news_detail(request, pk):
             "news": news,
             "comments": comments,
             "form": form,
-            "can_view_full_content": can_view_full_content,
             "has_premium_access": has_premium_access,
+            "reaction_counts": counts,
+            "user_reaction": user_reaction,
         },
     )
+
+
+@login_required
+@require_POST
+def react_to_news(request, pk):
+    news = get_object_or_404(News, pk=pk)
+    value = (request.POST.get("value") or "").strip()
+    valid_values = {choice for choice, _ in Reaction.Value.choices}
+
+    if value not in valid_values:
+        messages.error(request, "Reacci?n no v?lida.")
+        return redirect("news:detail", pk=news.pk)
+
+    has_premium_access = _has_premium(request.user)
+    if value == Reaction.Value.PURPLE and not has_premium_access:
+        messages.error(request, "El coraz?n morado es exclusivo para usuarios premium.")
+        return redirect("payments:checkout_news", news_pk=news.pk)
+
+    existing = Reaction.objects.filter(news=news, user=request.user).first()
+    if existing and existing.value == value:
+        existing.delete()
+        messages.success(request, "Reacci?n quitada.")
+    elif existing:
+        existing.value = value
+        existing.save(update_fields=["value"])
+        messages.success(request, "Reacci?n actualizada.")
+    else:
+        Reaction.objects.create(news=news, user=request.user, value=value)
+        messages.success(request, "Reacci?n registrada.")
+
+    return redirect("news:detail", pk=news.pk)

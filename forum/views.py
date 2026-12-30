@@ -1,13 +1,20 @@
-﻿from django.contrib import messages
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
 from news.models import News
+from payments.models import UserAccess
 
 from .forms import ForumPostForm, ForumReplyForm
 from .models import ForumPost
+
+
+def _has_premium(user) -> bool:
+    if not user.is_authenticated:
+        return False
+    return UserAccess.objects.filter(user=user, has_premium=True).exists()
 
 
 def post_list(request):
@@ -19,7 +26,10 @@ def post_list(request):
 
 @login_required
 def post_create(request):
-    # Accept ?news_id=<pk> to prefill title and associate the post with a news item.
+    if not _has_premium(request.user):
+        messages.error(request, "Necesitas acceso premium para crear posts en el foro.")
+        return redirect("payments:checkout")
+
     news = None
     news_id = request.GET.get("news_id") or request.POST.get("news_id")
     if news_id:
@@ -32,12 +42,12 @@ def post_create(request):
             post.author = request.user
             post.news = news
             post.save()
-            messages.success(request, "Post created.")
+            messages.success(request, "Post creado.")
             return redirect("forum:detail", pk=post.pk)
     else:
         initial = {}
         if news:
-            initial["title"] = f"Discussion: {news.title[:180]}"
+            initial["title"] = f"Discusi?n: {news.title[:180]}"
         form = ForumPostForm(initial=initial)
 
     return render(request, "forum/post_form.html", {"form": form, "news": news})
@@ -47,14 +57,19 @@ def post_create(request):
 def post_detail(request, pk):
     post = get_object_or_404(ForumPost.objects.select_related("author", "news"), pk=pk)
     replies = post.replies.filter(parent__isnull=True).select_related("author")
+    has_premium_access = _has_premium(request.user)
 
     if request.method == "POST":
         if not request.user.is_authenticated:
-            messages.error(request, "You must be logged in to reply.")
+            messages.error(request, "Debes iniciar sesi?n para responder.")
             return redirect("accounts:login")
 
+        if not has_premium_access:
+            messages.error(request, "Necesitas acceso premium para responder en el foro.")
+            return redirect("payments:checkout")
+
         if post.is_locked:
-            messages.error(request, "This post is locked. New replies are not allowed.")
+            messages.error(request, "Este post est? cerrado. No se permiten nuevas respuestas.")
             return redirect("forum:detail", pk=post.pk)
 
         form = ForumReplyForm(request.POST)
@@ -63,7 +78,7 @@ def post_detail(request, pk):
             reply.post = post
             reply.author = request.user
             reply.save()
-            messages.success(request, "Reply posted.")
+            messages.success(request, "Respuesta publicada.")
             return redirect("forum:detail", pk=post.pk)
     else:
         form = ForumReplyForm()
@@ -71,5 +86,5 @@ def post_detail(request, pk):
     return render(
         request,
         "forum/post_detail.html",
-        {"post": post, "replies": replies, "form": form},
+        {"post": post, "replies": replies, "form": form, "has_premium_access": has_premium_access},
     )

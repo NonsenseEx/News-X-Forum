@@ -1,151 +1,99 @@
-﻿import stripe
-from django.conf import settings
+﻿from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods
 
 from news.models import News
 
 from .models import Order, UserAccess
 
-# Symbolic one-time price for the MVP (USD cents).
-PREMIUM_PRICE_CENTS = 500
+# Pago único simulado (sin dinero real). Referencia: USD 1.00.
+PREMIUM_PRICE_CENTS = 100
+PREMIUM_PRICE_LABEL = "USD 1.00 (simulado)"
 
 
 @login_required
-def create_checkout_session(request, news_pk):
-    news = get_object_or_404(News, pk=news_pk)
+@require_http_methods(["GET", "POST"])
+def checkout(request, news_pk=None):
+    """Checkout local simulado: confirma el pago y activa premium sin proveedor externo."""
+    news = get_object_or_404(News, pk=news_pk) if news_pk is not None else None
+    next_url = reverse("news:detail", kwargs={"pk": news.pk}) if news else reverse("accounts:profile")
 
-    # Avoid charging users who already have premium access.
     access, _ = UserAccess.objects.get_or_create(user=request.user)
     if access.has_premium:
-        messages.info(request, "You already have premium access.")
-        return redirect("news:detail", pk=news.pk)
+        messages.info(request, "Ya tienes acceso premium activo.")
+        return redirect(next_url)
 
-    order = Order.objects.create(
-        user=request.user,
-        news=news,
-        amount_cents=PREMIUM_PRICE_CENTS,
-        status=Order.Status.PENDING,
-    )
+    key_required = bool(getattr(settings, "PREMIUM_ACCESS_KEY", ""))
 
-    success_url = (
-        request.build_absolute_uri(reverse("payments:success"))
-        + "?session_id={CHECKOUT_SESSION_ID}"
-    )
-    cancel_url = request.build_absolute_uri(reverse("payments:cancel"))
-
-    stripe.api_key = settings.STRIPE_SECRET_KEY
-    try:
-        session = stripe.checkout.Session.create(
-            mode="payment",
-            line_items=[
+    if request.method == "POST":
+        provided_key = request.POST.get("access_key", "").strip()
+        if key_required and provided_key != settings.PREMIUM_ACCESS_KEY:
+            messages.error(request, "La clave de acceso no es válida.")
+            return render(
+                request,
+                "payments/checkout.html",
                 {
-                    "price_data": {
-                        "currency": "usd",
-                        "product_data": {
-                            "name": f"Premium access - {news.title[:100]}",
-                        },
-                        "unit_amount": order.amount_cents,
-                    },
-                    "quantity": 1,
-                }
-            ],
-            metadata={
-                "order_id": str(order.pk),
-                "user_id": str(request.user.pk),
-                "news_id": str(news.pk),
-            },
-            success_url=success_url,
-            cancel_url=cancel_url,
-            customer_email=request.user.email or None,
-        )
-    except stripe.error.StripeError:
-        order.status = Order.Status.FAILED
-        order.save(update_fields=["status"])
-        messages.error(request, "Payment provider error. Please try again.")
-        return redirect("news:detail", pk=news.pk)
+                    "news": news,
+                    "price_label": PREMIUM_PRICE_LABEL,
+                    "key_required": key_required,
+                    "provided_key": provided_key,
+                },
+                status=400,
+            )
 
-    order.stripe_session_id = session.id
-    order.save(update_fields=["stripe_session_id"])
-    return redirect(session.url, code=303)
+        order = Order.objects.create(
+            user=request.user,
+            news=news,
+            amount_cents=PREMIUM_PRICE_CENTS,
+            status=Order.Status.PAID,
+            paid_at=timezone.now(),
+        )
+        if not access.has_premium:
+            access.has_premium = True
+            access.premium_since = timezone.now()
+            access.save(update_fields=["has_premium", "premium_since"])
+
+        messages.success(request, "Pago simulado confirmado. Ya tienes acceso premium.")
+        return redirect(f"{reverse('payments:success')}?order_id={order.pk}")
+
+    return render(
+        request,
+        "payments/checkout.html",
+        {
+            "news": news,
+            "price_label": PREMIUM_PRICE_LABEL,
+            "key_required": key_required,
+            "provided_key": "",
+        },
+    )
 
 
 @login_required
 def payment_success(request):
-    # UX page only. The webhook is the source of truth for payment confirmation.
-    return render(request, "payments/success.html")
+    order = None
+    order_id = request.GET.get("order_id")
+    if order_id:
+        order = Order.objects.filter(pk=order_id, user=request.user).select_related("news").first()
+    access, _ = UserAccess.objects.get_or_create(user=request.user)
+    return render(
+        request,
+        "payments/success.html",
+        {"order": order, "access": access, "price_label": PREMIUM_PRICE_LABEL},
+    )
 
 
 @login_required
 def payment_cancel(request):
-    return render(request, "payments/cancel.html")
-
-
-@csrf_exempt
-@require_POST
-def stripe_webhook(request):
-    # IMPORTANT: Stripe signature verification requires the raw request body bytes.
-    payload = request.body
-    sig_header = request.META.get("HTTP_STRIPE_SIGNATURE", "")
-    webhook_secret = settings.STRIPE_WEBHOOK_SECRET
-
-    if not webhook_secret:
-        return HttpResponseBadRequest("Webhook secret not configured.")
-
-    try:
-        event = stripe.Webhook.construct_event(
-            payload=payload,
-            sig_header=sig_header,
-            secret=webhook_secret,
-        )
-    except ValueError:
-        return HttpResponseBadRequest("Invalid payload.")
-    except stripe.error.SignatureVerificationError:
-        return HttpResponseBadRequest("Invalid signature.")
-
-    if event["type"] == "checkout.session.completed":
-        session = event["data"]["object"]
-        _handle_checkout_session_completed(session)
-
-    # Return 200 for handled/ignored events to avoid unnecessary Stripe retries.
-    return HttpResponse(status=200)
-
-
-def _handle_checkout_session_completed(session: dict) -> None:
-    """
-    Mark the Order as paid and grant premium access.
-    Idempotent: if the order is already paid, do nothing.
-    """
-    metadata = session.get("metadata") or {}
-    order_id = metadata.get("order_id")
-    stripe_session_id = session.get("id")
-
     order = None
+    order_id = request.GET.get("order_id")
     if order_id:
-        order = Order.objects.filter(pk=order_id).first()
-    if order is None and stripe_session_id:
-        order = Order.objects.filter(stripe_session_id=stripe_session_id).first()
-    if order is None:
-        return
-
-    # Idempotency guard: do not process the same paid order twice.
-    if order.status == Order.Status.PAID:
-        return
-
-    order.status = Order.Status.PAID
-    order.paid_at = timezone.now()
-    if stripe_session_id and not order.stripe_session_id:
-        order.stripe_session_id = stripe_session_id
-    order.save(update_fields=["status", "paid_at", "stripe_session_id"])
-
-    access, _ = UserAccess.objects.get_or_create(user=order.user)
-    if not access.has_premium:
-        access.has_premium = True
-        access.premium_since = timezone.now()
-        access.save(update_fields=["has_premium", "premium_since"])
+        order = Order.objects.filter(pk=order_id, user=request.user).select_related("news").first()
+    return render(
+        request,
+        "payments/cancel.html",
+        {"order": order, "price_label": PREMIUM_PRICE_LABEL},
+    )

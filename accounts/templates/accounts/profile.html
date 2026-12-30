@@ -1,18 +1,58 @@
 ﻿{% extends "base.html" %}
-{% block title %}Profile · News X Forum{% endblock %}
+{% block title %}Perfil · News X Forum{% endblock %}
 {% block content %}
-<h1 class="h3">Profile</h1>
-<ul class="list-group mb-3">
-  <li class="list-group-item"><strong>Username:</strong> {{ user.username }}</li>
-  <li class="list-group-item"><strong>Email:</strong> {{ user.email|default:"(not set)" }}</li>
-  <li class="list-group-item">
-    <strong>Premium access:</strong>
+<h1 class="mb-3">Perfil</h1>
+
+<div class="card mb-4">
+  <p class="mb-2"><span class="text-muted">Usuario:</span> <strong>{{ user.username }}</strong></p>
+  <p class="mb-2"><span class="text-muted">Correo:</span> {{ user.email|default:"(sin correo)" }}</p>
+  <p class="mb-3">
+    <span class="text-muted">Acceso premium:</span>
     {% if access.has_premium %}
-      <span class="badge text-bg-success">Active</span>
-      {% if access.premium_since %}<span class="text-muted small">(since {{ access.premium_since|date:"Y-m-d H:i" }})</span>{% endif %}
+      <span class="status-success">Activo</span>
+      {% if access.premium_since %}<span class="text-muted small">(desde {{ access.premium_since|date:"Y-m-d H:i" }})</span>{% endif %}
     {% else %}
-      <span class="badge text-bg-secondary">No</span>
+      <span class="badge text-bg-secondary">No activo</span>
     {% endif %}
-  </li>
-</ul>
+  </p>
+
+  {% if not access.has_premium %}
+    <div>
+      <p class="text-secondary small mb-2">El acceso premium ({{ "USD 1.00" }}, pago único) permite comentar y usar el corazón morado.</p>
+      <a class="btn btn-cta btn-sm" href="{% url 'payments:checkout' %}">Obtener acceso premium</a>
+    </div>
+  {% endif %}
+</div>
+
+<h2 class="mb-3">Órdenes</h2>
+{% if orders %}
+  <div class="card">
+    <ul class="list-group list-group-flush">
+      {% for order in orders %}
+        <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
+          <div>
+            <div><strong>Orden #{{ order.pk }}</strong> <span class="text-muted small">· {{ order.created_at|date:"Y-m-d H:i" }}</span></div>
+            <div class="small text-muted">
+              {{ order.amount_cents }} {{ order.get_status_display }}
+              {% if order.news %}· {{ order.news.title|truncatechars:60 }}{% endif %}
+            </div>
+          </div>
+          <div>
+            {% if order.status == "paid" %}
+              <span class="status-success">Pagada</span>
+            {% elif order.status == "pending" %}
+              <span class="text-secondary">Pendiente</span>
+            {% elif order.status == "failed" %}
+              <span class="status-danger">Fallida</span>
+            {% else %}
+              <span class="text-muted">{{ order.get_status_display }}</span>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% else %}
+  <p class="text-muted">Aún no tienes órdenes.</p>
+{% endif %}
 {% endblock %}

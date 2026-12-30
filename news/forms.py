@@ -1,4 +1,4 @@
-﻿from django import forms
+from django import forms
 
 from .models import Comment
 
@@ -12,7 +12,7 @@ class CommentForm(forms.ModelForm):
                 attrs={
                     "rows": 3,
                     "class": "form-control",
-                    "placeholder": "Write a comment...",
+                    "placeholder": "Escribe un comentario...",
                 }
             )
         }

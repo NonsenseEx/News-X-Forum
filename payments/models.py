@@ -39,6 +39,12 @@ class Order(models.Model):
     def __str__(self):
         return f"Order #{self.pk} ({self.status}) - {self.user}"
 
+    @property
+    def amount_display(self):
+        if self.amount_cents % 100 == 0:
+            return f"USD {self.amount_cents // 100}.00"
+        return f"USD {self.amount_cents / 100:.2f}"
+
 
 class UserAccess(models.Model):
     user = models.OneToOneField(
