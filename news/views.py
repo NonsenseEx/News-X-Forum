@@ -5,15 +5,20 @@ from django.views.decorators.http import require_http_methods
 
 from payments.models import UserAccess
 
+from .categories import resolve_category
 from .forms import CommentForm
 from .models import News
 
 
 def news_list(request):
+    raw_category = request.GET.get("category", "").strip()
+    active_category = resolve_category(raw_category)
+
     queryset = News.objects.all()
-    category = request.GET.get("category")
-    if category:
-        queryset = queryset.filter(category=category)
+    if active_category:
+        queryset = queryset.filter(category=active_category.slug)
+    elif raw_category:
+        queryset = queryset.filter(category=raw_category)
 
     paginator = Paginator(queryset, 10)
     page_obj = paginator.get_page(request.GET.get("page"))
@@ -22,7 +27,8 @@ def news_list(request):
         "news/news_list.html",
         {
             "page_obj": page_obj,
-            "category": category,
+            "selected_category": active_category.slug if active_category else raw_category,
+            "active_category": active_category,
             "featured_first": page_obj.number == 1,
         },
     )

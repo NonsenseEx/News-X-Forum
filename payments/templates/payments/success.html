@@ -1,9 +1,9 @@
 ﻿{% extends "base.html" %}
-{% block title %}Payment successful · News X Forum{% endblock %}
+{% block title %}Pago exitoso · News X Forum{% endblock %}
 {% block content %}
-<div class="alert alert-success">
-  <h1 class="h4">Payment successful</h1>
-  <p class="mb-0">Thank you. Your premium access will be activated after webhook confirmation.</p>
+<div class="pricing-panel">
+  <h1 class="mb-3 status-success"><span class="icon-check" aria-hidden="true"></span>Pago confirmado</h1>
+  <p class="text-secondary mb-3">Gracias. Tu acceso premium se activará al confirmarse el webhook de pago.</p>
+  <a class="btn btn-primary" href="{% url 'news:list' %}">Volver a noticias</a>
 </div>
-<a class="btn btn-primary" href="{% url 'news:list' %}">Back to news</a>
 {% endblock %}

@@ -1,28 +1,31 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Home · News X Forum{% endblock %}
+{% block title %}{% if active_category %}{{ active_category.label }} · {% endif %}Inicio · News X Forum{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'news/css/bento.css' %}">
 {% endblock %}
 
 {% block content %}
-<div class="p-4 bg-light rounded mb-4">
-  <h1 class="display-6">News X Forum</h1>
-  <p class="lead mb-0">Últimas noticias y discusiones de la comunidad en un solo lugar.</p>
-</div>
-
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h2 class="h4 mb-0">Últimas noticias</h2>
-  <a class="btn btn-outline-primary btn-sm" href="{% url 'news:list' %}">Ver catálogo completo</a>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div>
+    <h1 class="mb-0">{% if active_category %}Noticias de {{ active_category.label }}{% else %}Últimas noticias{% endif %}</h1>
+    {% if selected_category %}
+      <p class="text-muted small mb-0">
+        Filtrando por <strong>{{ active_category.label|default:selected_category }}</strong>
+        · <a href="{% url 'core:home' %}">ver todas</a>
+      </p>
+    {% endif %}
+  </div>
+  <a class="btn btn-outline-primary btn-sm" href="{% url 'news:list' %}{% if selected_category %}?category={{ selected_category|urlencode }}{% endif %}">Ver catálogo completo</a>
 </div>
 
 {% include "news/_bento_grid.html" with news_items=latest_news featured_first=True %}
 
 <hr class="my-5">
 
-<h2 class="h4 mb-3">Últimos posts del foro</h2>
+<h2 class="mb-3">Últimos posts del foro</h2>
 <ul class="list-group">
   {% for post in latest_posts %}
     <li class="list-group-item d-flex justify-content-between align-items-start gap-3">

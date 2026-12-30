@@ -1,9 +1,9 @@
 ﻿{% extends "base.html" %}
-{% block title %}Payment cancelled · News X Forum{% endblock %}
+{% block title %}Pago cancelado · News X Forum{% endblock %}
 {% block content %}
-<div class="alert alert-warning">
-  <h1 class="h4">Payment cancelled</h1>
-  <p class="mb-0">No charge was made. You can try again anytime.</p>
+<div class="pricing-panel">
+  <h1 class="mb-3 status-danger">Pago cancelado</h1>
+  <p class="text-secondary mb-3">No se realizó ningún cargo. Puedes intentarlo de nuevo cuando quieras.</p>
+  <a class="btn btn-secondary" href="{% url 'news:list' %}">Volver a noticias</a>
 </div>
-<a class="btn btn-secondary" href="{% url 'news:list' %}">Back to news</a>
 {% endblock %}

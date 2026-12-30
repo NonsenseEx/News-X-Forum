@@ -55,6 +55,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "news.context_processors.categories",
             ],
         },
     },
@@ -92,6 +93,7 @@ LOGOUT_REDIRECT_URL = "core:home"
 
 # External services (loaded from .env; never hardcode secrets)
 GNEWS_API_KEY = env("GNEWS_API_KEY", default="")
+GNEWS_COUNTRY = env("GNEWS_COUNTRY", default="cl")  # used for "politica" (nation)
 STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", default="")
 STRIPE_PUBLISHABLE_KEY = env("STRIPE_PUBLISHABLE_KEY", default="")
 STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", default="")
