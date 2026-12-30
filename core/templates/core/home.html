@@ -1,39 +1,39 @@
-﻿{% extends "base.html" %}
+{% extends "base.html" %}
+{% load static %}
+
 {% block title %}Home · News X Forum{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'news/css/bento.css' %}">
+{% endblock %}
+
 {% block content %}
 <div class="p-4 bg-light rounded mb-4">
   <h1 class="display-6">News X Forum</h1>
-  <p class="lead mb-0">Latest headlines and community discussions in one place.</p>
+  <p class="lead mb-0">Últimas noticias y discusiones de la comunidad en un solo lugar.</p>
 </div>
 
-<div class="row">
-  <div class="col-lg-8">
-    <h2 class="h4 mb-3">Latest news</h2>
-    {% for item in latest_news %}
-      <div class="card mb-3">
-        <div class="card-body">
-          <h3 class="h5 card-title"><a href="{% url 'news:detail' item.pk %}">{{ item.title }}</a></h3>
-          <p class="card-text text-muted small">{{ item.source_name }} · {{ item.published_at|date:"Y-m-d H:i" }}</p>
-          <p class="card-text">{{ item.description|truncatewords:30 }}</p>
-        </div>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h4 mb-0">Últimas noticias</h2>
+  <a class="btn btn-outline-primary btn-sm" href="{% url 'news:list' %}">Ver catálogo completo</a>
+</div>
+
+{% include "news/_bento_grid.html" with news_items=latest_news featured_first=True %}
+
+<hr class="my-5">
+
+<h2 class="h4 mb-3">Últimos posts del foro</h2>
+<ul class="list-group">
+  {% for post in latest_posts %}
+    <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
+      <div>
+        <a href="{% url 'forum:detail' post.pk %}">{{ post.title }}</a>
+        <div class="small text-muted">por {{ post.author.username }}{% if post.news %} · sobre <a href="{% url 'news:detail' post.news.pk %}">{{ post.news.title|truncatechars:50 }}</a>{% endif %}</div>
       </div>
-    {% empty %}
-      <p class="text-muted">No news yet. Run <code>python manage.py fetch_news</code>.</p>
-    {% endfor %}
-  </div>
-
-  <div class="col-lg-4">
-    <h2 class="h4 mb-3">Latest forum posts</h2>
-    <ul class="list-group">
-      {% for post in latest_posts %}
-        <li class="list-group-item">
-          <a href="{% url 'forum:detail' post.pk %}">{{ post.title }}</a>
-          <div class="small text-muted">by {{ post.author.username }}</div>
-        </li>
-      {% empty %}
-        <li class="list-group-item text-muted">No posts yet.</li>
-      {% endfor %}
-    </ul>
-  </div>
-</div>
+      {% if post.is_pinned %}<span class="badge text-bg-info">Fijado</span>{% endif %}
+    </li>
+  {% empty %}
+    <li class="list-group-item text-muted">Aún no hay posts en el foro.</li>
+  {% endfor %}
+</ul>
 {% endblock %}

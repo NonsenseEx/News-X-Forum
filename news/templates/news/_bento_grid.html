@@ -1,0 +1,40 @@
+{% if news_items %}
+  <div class="bento-grid" aria-label="Listado de noticias">
+    {% for item in news_items %}
+      <a
+        href="{% url 'news:detail' item.pk %}"
+        class="bento-card{% if forloop.first and featured_first %} bento-card--featured{% elif forloop.counter0|divisibleby:5 %} bento-card--tall{% endif %}"
+        aria-label="Abrir noticia: {{ item.title }}"
+      >
+        {% if item.is_premium %}
+          <span class="bento-badge" aria-label="Noticia premium">Premium</span>
+        {% endif %}
+
+        <div class="bento-media">
+          {% if item.image_url %}
+            <img
+              src="{{ item.image_url }}"
+              alt="{{ item.title }}"
+              class="bento-image"
+              loading="lazy"
+            >
+          {% else %}
+            <div class="bento-placeholder" role="img" aria-label="Sin imagen disponible">
+              <span class="bento-placeholder__source">{{ item.source_name|default:"News X Forum" }}</span>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="bento-overlay">
+          <div class="bento-source">{{ item.source_name|default:"Fuente desconocida" }}</div>
+          <h2 class="bento-title">{{ item.title|truncatechars:90 }}</h2>
+          {% if item.published_at %}
+            <div class="bento-meta">{{ item.published_at|date:"Y-m-d H:i" }}</div>
+          {% endif %}
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-muted">No hay noticias disponibles.</p>
+{% endif %}

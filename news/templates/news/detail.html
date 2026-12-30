@@ -1,49 +1,64 @@
-﻿{% extends "base.html" %}
+{% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ news.title }} · News X Forum{% endblock %}
 
 {% block content %}
+<link rel="stylesheet" href="{% static 'news/css/bento.css' %}">
+
 <article class="mb-4">
   <p class="text-muted mb-1">
-    {{ news.source_name }}{% if news.published_at %} · {{ news.published_at|date:"Y-m-d H:i" }}{% endif %}
+    {{ news.source_name|default:"Fuente desconocida" }}{% if news.published_at %} · {{ news.published_at|date:"Y-m-d H:i" }}{% endif %}
     {% if news.category %}<span class="badge text-bg-secondary ms-2">{{ news.category }}</span>{% endif %}
     {% if news.is_premium %}<span class="badge text-bg-warning ms-1">Premium</span>{% endif %}
   </p>
 
-  <h1 class="h2">{{ news.title }}</h1>
+  <h1 class="h2 mb-3">{{ news.title }}</h1>
 
-  {% if news.image_url %}
-    <img src="{{ news.image_url }}" alt="{{ news.title }}" class="img-fluid rounded my-3">
-  {% endif %}
+  <div class="news-detail-hero mb-3">
+    {% if news.image_url %}
+      <img src="{{ news.image_url }}" alt="{{ news.title }}" class="news-detail-hero__image" loading="lazy">
+    {% else %}
+      <div class="news-detail-hero__placeholder" role="img" aria-label="Sin imagen disponible">
+        <span>{{ news.source_name|default:"News X Forum" }}</span>
+      </div>
+    {% endif %}
+  </div>
 
   {% if news.description %}
     <p class="lead">{{ news.description }}</p>
   {% endif %}
 
   {% if news.content %}
-    <div class="mb-3">{{ news.content|linebreaks }}</div>
+    {% if can_view_full_content %}
+      <div class="mb-3">{{ news.content|linebreaks }}</div>
+    {% else %}
+      <div class="border rounded p-3 bg-light mb-3">
+        <p class="mb-2"><strong>Contenido premium</strong></p>
+        <p class="mb-3 text-muted">Esta noticia es premium. Ya puedes leer el extracto; desbloquea el acceso para ver la lectura completa.</p>
+        <a class="btn btn-warning" href="{% url 'payments:checkout' news.pk %}">
+          Desbloquear lectura completa
+        </a>
+      </div>
+    {% endif %}
   {% endif %}
 
   {% if news.url %}
     <p>
       <a href="{{ news.url }}" target="_blank" rel="noopener noreferrer">
-        Read original source
+        Leer fuente original
       </a>
     </p>
   {% endif %}
 
-  <div class="d-flex gap-2 my-3">
+  <div class="d-flex gap-2 my-3 flex-wrap">
     <a class="btn btn-outline-primary btn-sm" href="{% url 'forum:create' %}?news_id={{ news.pk }}">
-      Discuss in forum
+      Discutir en el foro
     </a>
 
-    {% if news.is_premium and user.is_authenticated %}
+    {% if news.is_premium and not has_premium_access %}
       <a class="btn btn-warning btn-sm" href="{% url 'payments:checkout' news.pk %}">
-        Unlock premium access
-      </a>
-    {% elif news.is_premium and not user.is_authenticated %}
-      <a class="btn btn-warning btn-sm" href="{% url 'accounts:login' %}?next={{ request.path }}">
-        Log in to unlock premium
+        Desbloquear lectura completa
       </a>
     {% endif %}
   </div>
@@ -52,7 +67,7 @@
 <hr>
 
 <section>
-  <h2 class="h4 mb-3">Comments ({{ comments|length }})</h2>
+  <h2 class="h4 mb-3">Comentarios ({{ comments|length }})</h2>
 
   {% for comment in comments %}
     <div class="border rounded p-3 mb-2">
@@ -62,22 +77,22 @@
       <div>{{ comment.body|linebreaks }}</div>
     </div>
   {% empty %}
-    <p class="text-muted">No comments yet. Be the first to comment.</p>
+    <p class="text-muted">Aún no hay comentarios. Sé el primero en comentar.</p>
   {% endfor %}
 </section>
 
 <section class="mt-4">
-  <h3 class="h5">Add a comment</h3>
+  <h3 class="h5">Agregar un comentario</h3>
 
   {% if user.is_authenticated %}
     <form method="post" novalidate>
       {% csrf_token %}
       {{ form.as_p }}
-      <button type="submit" class="btn btn-primary">Post comment</button>
+      <button type="submit" class="btn btn-primary">Publicar comentario</button>
     </form>
   {% else %}
     <p class="text-muted">
-      <a href="{% url 'accounts:login' %}?next={{ request.path }}">Log in</a> to post a comment.
+      <a href="{% url 'accounts:login' %}?next={{ request.path }}">Inicia sesión</a> para publicar un comentario.
     </p>
   {% endif %}
 </section>
