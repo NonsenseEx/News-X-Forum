@@ -1,9 +1,9 @@
 /* Bento Grid: geometría y layout (colores y tipografía en theme.css) */
+
 .bento-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: 220px;
-  grid-auto-flow: dense;
+  grid-auto-rows: 210px;
   gap: 16px;
 }
 
@@ -13,62 +13,109 @@
   min-height: 100%;
 }
 
-/* Primera celda 2x2, celdas 1x1 y algunas 1x2 */
-.bento-card--featured { grid-column: span 2; grid-row: span 2; }
-.bento-card--tall { grid-row: span 2; }
+/* Bloque completo de 8 ítems: 1 destacada 2x2 + 6 normales 1x1 + 1 ancha 2x1 = 4x3 exacto.
+   Sin grid-auto-flow: dense para preservar el orden cronológico. */
+.bento-grid--featured .bento-card--featured { grid-column: span 2; grid-row: span 2; }
+.bento-grid--featured .bento-card--wide { grid-column: span 2; }
+.bento-grid--partial .bento-card--fill { grid-column: span var(--fill-span-desktop, 1); }
 
-.bento-media { position: absolute; inset: 0; width: 100%; height: 100%; }
-
-.bento-image {
+.bento-media {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 200ms ease;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--bg-elevated), var(--bg-surface));
 }
-.bento-card:hover .bento-image { transform: scale(1.03); }
 
+/* Fallback editorial: solo badge superior de fuente + textura, sin texto centrado sobre el scrim */
 .bento-placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-  text-align: center;
-  font-size: 1rem;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--bg-elevated), var(--bg-surface));
 }
-.bento-placeholder__source {
-  max-width: 90%;
+.bento-placeholder__pattern {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(124, 92, 191, 0.16), transparent 55%),
+    repeating-radial-gradient(circle at 0 0, rgba(237, 232, 245, 0.04) 0 1px, transparent 1px 22px);
+}
+.bento-source-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  max-width: calc(100% - 24px);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(20, 16, 31, 0.72);
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
+.bento-card--no-image .bento-source { display: none; }
+
+.bento-image {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  transition: transform 200ms ease;
+}
+
+.bento-image.is-broken { display: none; }
+.bento-card:hover .bento-image { transform: scale(1.03); }
 
 .bento-overlay {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   padding: 16px;
 }
-.bento-source { margin-bottom: 6px; }
+.bento-source {
+  margin-bottom: 6px;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
 .bento-title {
   margin: 0;
   font-size: 1rem;
   font-weight: 600;
+  line-height: 1.25;
+  min-height: 2.5em;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
-.bento-card--featured .bento-title { font-size: 1.6rem; -webkit-line-clamp: 3; }
-.bento-meta { margin-top: 8px; font-size: 0.75rem; }
+.bento-card--featured .bento-title {
+  font-size: 1.6rem;
+  line-height: 1.2;
+  min-height: 3.6em;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.bento-meta { margin: 8px 0 0; }
 
 .news-detail-hero { width: 100%; }
-.news-detail-hero__image { width: 100%; max-height: 460px; object-fit: cover; display: block; }
+.news-detail-hero__image { width: 100%; max-height: 460px; object-fit: cover; object-position: top center; display: block; }
 .news-detail-hero__placeholder {
   width: 100%;
   min-height: 280px;
@@ -81,11 +128,26 @@
   font-weight: 600;
 }
 
-/* Móvil: Bento a una sola columna */
+/* Tablet: 2 columnas, mismo bloque de 8 ítems cerrado sin celdas huérfanas */
+@media (max-width: 991.98px) {
+  .bento-grid,
+  .bento-grid--partial { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 220px; }
+  .bento-grid--partial .bento-card--fill { grid-column: span var(--fill-span-tablet, 1); }
+}
+
+/* Móvil (y páginas parciales): una columna con aspect-ratio normalizado */
 @media (max-width: 768px) {
-  .bento-grid { grid-template-columns: 1fr; grid-auto-rows: 240px; }
-  .bento-card--featured, .bento-card--tall { grid-column: span 1; grid-row: span 1; }
-  .bento-card--featured .bento-title { font-size: 1.2rem; -webkit-line-clamp: 2; }
+  .bento-grid,
+  .bento-grid--partial { grid-template-columns: 1fr; grid-auto-rows: auto; }
+  .bento-grid--featured .bento-card--featured,
+  .bento-grid--featured .bento-card--wide,
+  .bento-grid--partial .bento-card--fill { grid-column: span 1; grid-row: span 1; }
+  .bento-media { position: relative; width: 100%; height: auto; aspect-ratio: 16 / 10; }
+  .bento-card--featured .bento-media { aspect-ratio: 4 / 3; }
+  .bento-card { display: flex; flex-direction: column; }
+  .bento-overlay { position: relative; flex: 1 1 auto; padding: 14px 16px 16px; }
+  .bento-title { min-height: 2.5em; }
+  .bento-card--featured .bento-title { font-size: 1.2rem; min-height: 2.4em; -webkit-line-clamp: 2; line-clamp: 2; }
   .news-detail-hero__image { max-height: 300px; }
   .news-detail-hero__placeholder { min-height: 200px; }
 }

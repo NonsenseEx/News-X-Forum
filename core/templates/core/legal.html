@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ legal_page.title }} · News X Forum{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="meta-line mb-2">Legal y comunidad</p>
+    <h1 class="page-header__title">{{ legal_page.title }}</h1>
+    <p class="page-header__subtitle">{{ legal_page.intro }}</p>
+  </div>
+</div>
+
+<div class="card">
+  {% for heading, body in legal_page.sections %}
+    <section class="{% if not forloop.last %}mb-4 pb-4 border-bottom{% endif %}">
+      <h2 class="h5 mb-2">{{ heading }}</h2>
+      <p class="text-secondary mb-0">{{ body }}</p>
+    </section>
+  {% endfor %}
+</div>
+
+<p class="text-muted small mt-3 mb-0">
+  Texto base editable. Este contenido es informativo y no constituye asesoría legal.
+</p>
+{% endblock %}

@@ -8,11 +8,13 @@ La geometría del Bento Grid (columnas, spans, responsive) vive en `news/static/
 
 | Variable | Hex | Uso |
 |---|---|---|
-| `--bg-base` | `#14101F` | Fondo general de la página |
+| `--bg-canvas` (`--bg-base`) | `#14101F` | Fondo general de la página |
 | `--bg-surface` | `#1C1729` | Tarjetas, celdas Bento, contenedores |
 | `--bg-elevated` | `#241E33` | Elementos elevados y celda destacada del Bento |
+| `--bg-footer` | `#100D19` | Recuadro del pie de página (más oscuro que el canvas) |
+| `--bg-footer-deep` | `#0B0812` | Fondo del pie de página detrás del recuadro |
 | `--border-subtle` | `#2E2740` | Bordes de 1px y separadores |
-| `--accent` | `#7C5CBF` | Botones primarios, enlaces activos, badges, hover de celda |
+| `--accent-primary` (`--accent`) | `#7C5CBF` | Botones primarios, enlaces activos, badges, hover de celda |
 | `--accent-hover` | `#8F70D0` | Hover de botones y enlaces |
 | `--accent-muted` | `#4A3A6E` | Borde de comentarios, estados inactivos |
 | `--text-primary` | `#EDE8F5` | Texto principal (lavanda, nunca blanco puro) |
@@ -22,7 +24,9 @@ La geometría del Bento Grid (columnas, spans, responsive) vive en `news/static/
 | `--success` | `#6FA88A` | Confirmaciones de pago, estados `paid` |
 | `--danger` | `#C96B6B` | Errores y cancelaciones |
 
-El fondo no es plano: `--bg-base` + dos gradientes radiales muy sutiles (esquina superior izquierda e inferior derecha) + patrón de puntos al 3% de opacidad, con `background-attachment: fixed`.
+El fondo no es plano: `--bg-canvas` + dos gradientes radiales muy sutiles (esquina superior izquierda e inferior derecha) + patrón de puntos al 3% de opacidad, con `background-attachment: fixed`.
+
+El scrim de las tarjetas Bento (`--scrim-gradient`) usa `linear-gradient(to top, rgba(10,8,18,0.92) 0%, rgba(10,8,18,0.45) 55%, transparent 100%)` para mantener contraste WCAG sobre fotos claras o gráficos saturados.
 
 ## Tipografía
 
@@ -45,13 +49,13 @@ En cualquier otro lugar: acento púrpura o neutros. Nunca dorado para títulos d
 
 Edita **solo `:root` en `core/static/core/css/theme.css`**:
 
-- `--accent`: color principal de botones, enlaces activos y badge de categoría activa.
+- `--accent-primary` (alias `--accent`): color principal de botones, enlaces activos y badge de categoría activa.
 - `--accent-hover`: variante más clara para hover.
 - `--accent-muted`: variante apagada para bordes de comentarios y badges secundarios.
-- Si cambias `--accent`, actualiza también los `rgba(124, 92, 191, ...)` de los halo/focus y la categoría activa para mantener coherencia.
+- Si cambias `--accent-primary`, actualiza también los `rgba(124, 92, 191, ...)` de los halo/focus y la categoría activa para mantener coherencia.
 
 No hace falta tocar templates ni `bento.css`: todos los componentes consumen las variables CSS.
 
 ## Restricciones de estilo
 
-Sin colores neón ni saturaciones > 80%; sin `#FFFFFF` ni `#000000` en texto/fondo; sin sombras con blur > 12px u opacidad > 0.4; transiciones ≤ 300ms y sin loops infinitos; diseño responsive (Bento a 1 columna y navbar colapsable bajo 768px).
+Sin colores neón ni saturaciones > 80%; sin `#FFFFFF` ni `#000000` en texto/fondo; sin sombras con blur > 12px u opacidad > 0.4; transiciones ≤ 300ms limitadas a `transform` y `opacity`, y sin loops infinitos; `@media (prefers-reduced-motion: reduce)` desactiva transiciones y desplazamientos; diseño responsive (Bento a 1 columna y navbar colapsable bajo 768px).

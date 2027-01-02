@@ -1,9 +1,11 @@
 {% if news_items %}
-  <div class="bento-grid" aria-label="Listado de noticias">
+  <div class="bento-grid{% if bento_pattern == 'featured' %} bento-grid--featured{% elif bento_pattern == 'partial' %} bento-grid--partial{% endif %}"
+       aria-label="Listado de noticias">
     {% for item in news_items %}
       <a
         href="{% url 'news:detail' item.pk %}"
-        class="bento-card{% if forloop.first and featured_first %} bento-card--featured{% elif forloop.counter0|divisibleby:5 %} bento-card--tall{% endif %}"
+        class="bento-card{% if bento_pattern == 'featured' and forloop.first %} bento-card--featured{% elif bento_pattern == 'featured' and forloop.last %} bento-card--wide{% elif bento_pattern == 'partial' and forloop.last %} bento-card--fill{% endif %}{% if not item.image_url %} bento-card--no-image{% endif %}"
+        {% if bento_pattern == 'partial' and forloop.last %}style="--fill-span-desktop: {{ bento_fill_span_desktop }}; --fill-span-tablet: {{ bento_fill_span_tablet }};"{% endif %}
         aria-label="Abrir noticia: {{ item.title }}"
       >
         {% if item.is_premium %}
@@ -11,25 +13,27 @@
         {% endif %}
 
         <div class="bento-media">
+          <div class="bento-placeholder" aria-hidden="true">
+            <span class="bento-placeholder__pattern"></span>
+            <span class="bento-source-badge">{{ item.source_name|default:"News X Forum" }}</span>
+          </div>
           {% if item.image_url %}
             <img
               src="{{ item.image_url }}"
-              alt="{{ item.title }}"
+              alt=""
               class="bento-image"
               loading="lazy"
+              decoding="async"
+              onerror="this.classList.add('is-broken');this.closest('.bento-card').classList.add('bento-card--no-image');"
             >
-          {% else %}
-            <div class="bento-placeholder" role="img" aria-label="Sin imagen disponible">
-              <span class="bento-placeholder__source">{{ item.source_name|default:"News X Forum" }}</span>
-            </div>
           {% endif %}
         </div>
 
         <div class="bento-overlay">
-          <div class="bento-source">{{ item.source_name|default:"Fuente desconocida" }}</div>
+          <p class="bento-source">{{ item.source_name|default:"Fuente desconocida" }}</p>
           <h2 class="bento-title">{{ item.title|truncatechars:90 }}</h2>
           {% if item.published_at %}
-            <div class="bento-meta">{{ item.published_at|date:"Y-m-d H:i" }}</div>
+            <p class="bento-meta"><time datetime="{{ item.published_at|date:'c' }}">{{ item.published_at|date:"Y-m-d H:i" }}</time></p>
           {% endif %}
         </div>
       </a>

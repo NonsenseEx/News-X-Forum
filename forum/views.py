@@ -21,7 +21,17 @@ def post_list(request):
     queryset = ForumPost.objects.select_related("author", "news")
     paginator = Paginator(queryset, 10)
     page_obj = paginator.get_page(request.GET.get("page"))
-    return render(request, "forum/post_list.html", {"page_obj": page_obj})
+    return render(
+        request,
+        "forum/post_list.html",
+        {
+            "page_obj": page_obj,
+            "page_range": paginator.get_elided_page_range(
+                number=page_obj.number, on_each_side=1, on_ends=1
+            ),
+            "pagination_label": "Paginación del foro",
+        },
+    )
 
 
 @login_required
@@ -47,7 +57,7 @@ def post_create(request):
     else:
         initial = {}
         if news:
-            initial["title"] = f"Discusi?n: {news.title[:180]}"
+            initial["title"] = f"Discusión: {news.title[:180]}"
         form = ForumPostForm(initial=initial)
 
     return render(request, "forum/post_form.html", {"form": form, "news": news})
@@ -61,7 +71,7 @@ def post_detail(request, pk):
 
     if request.method == "POST":
         if not request.user.is_authenticated:
-            messages.error(request, "Debes iniciar sesi?n para responder.")
+            messages.error(request, "Debes iniciar sesión para responder.")
             return redirect("accounts:login")
 
         if not has_premium_access:
@@ -69,7 +79,7 @@ def post_detail(request, pk):
             return redirect("payments:checkout")
 
         if post.is_locked:
-            messages.error(request, "Este post est? cerrado. No se permiten nuevas respuestas.")
+            messages.error(request, "Este post está cerrado. No se permiten nuevas respuestas.")
             return redirect("forum:detail", pk=post.pk)
 
         form = ForumReplyForm(request.POST)

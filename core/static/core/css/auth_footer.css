@@ -1,0 +1,384 @@
+/* Tokens unificados: esta hoja carga después de theme.css y define la paleta activa.
+   Se conservan los alias canónicos de theme.css para que todos los componentes
+   (bento, navbar, legal, paginación) sigan la misma estética. */
+:root {
+  --bg-canvas: #0b0912;
+  --bg-base: var(--bg-canvas);
+  --bg-surface: #13101d;
+  --bg-elevated: #1a1628;
+  --bg-footer: #0f0d18;
+  --bg-footer-deep: #0b0912;
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --accent-primary: #8b6cf6;
+  --accent: var(--accent-primary);
+  --accent-hover: #7655ea;
+  --accent-muted: rgba(139, 108, 246, 0.22);
+  --text-primary: #f3f1f8;
+  --text-secondary: #c6c0d6;
+  --text-muted: #9f99b3;
+  --text-main: var(--text-primary);
+  --danger: #ef4444;
+  --danger-bg: rgba(239, 68, 68, 0.14);
+  --danger-border: #ef4444;
+  --danger-text: #fca5a5;
+}
+
+/* Header & Category Bar */
+.site-header {
+  background: rgba(11, 9, 18, 0.86);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.category-bar {
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 0.55rem 0;
+}
+
+.category-nav {
+  gap: 0.45rem;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, #000 94%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 94%, transparent 100%);
+}
+
+.category-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.category-nav__link {
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.88rem;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.category-nav__link:hover,
+.category-nav__link.is-active {
+  color: var(--text-main);
+  background: rgba(139, 108, 246, 0.22);
+  border: 1px solid rgba(139, 108, 246, 0.45);
+}
+
+/* Footer tipo tarjeta en grilla (referencia Acme) */
+.site-footer__panel {
+  background: linear-gradient(180deg, rgba(24, 21, 36, 0.96) 0%, rgba(15, 13, 24, 0.98) 100%);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: clamp(1.75rem, 4vw, 3rem);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.site-footer__grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 1.5fr) repeat(3, minmax(140px, 1fr));
+  gap: 2.25rem 2.5rem;
+  align-items: start;
+}
+
+.site-footer__brand {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-main);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.site-footer__dot {
+  color: var(--accent-primary);
+}
+
+.site-footer__desc {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  margin: 0.65rem 0 1.15rem;
+  max-width: 34ch;
+}
+
+.newsletter-form__input {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  border-radius: 10px;
+  min-height: 42px;
+}
+
+.newsletter-form__input::placeholder {
+  color: var(--text-muted);
+}
+
+.newsletter-form__input:focus {
+  background: var(--bg-canvas);
+  color: var(--text-main);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(139, 108, 246, 0.22);
+}
+
+.newsletter-form__submit {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  border-radius: 10px;
+  font-weight: 600;
+  padding-inline: 1.1rem;
+}
+
+.newsletter-form__submit:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.site-footer__heading {
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--text-muted);
+  margin-bottom: 0.95rem;
+}
+
+.site-footer__list li {
+  margin-bottom: 0.55rem;
+  font-size: 0.9rem;
+}
+
+.site-footer__list a {
+  color: var(--text-main);
+  opacity: 0.86;
+  text-decoration: none;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.site-footer__list a:hover {
+  opacity: 1;
+  color: #c4b5fd;
+}
+
+.site-footer__note {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.site-footer__bottom {
+  margin-top: 2.25rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
+.site-footer__icon {
+  color: var(--text-muted);
+  display: inline-flex;
+  padding: 0.35rem;
+  border-radius: 8px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.site-footer__icon:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+@media (max-width: 991.98px) {
+  .site-footer__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .site-footer__brand-col {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .site-footer__grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .newsletter-form {
+    flex-direction: column;
+  }
+}
+
+/* Auth Cards (Login & Signup desacoplados de Django) */
+.auth-wrapper {
+  min-height: calc(100vh - 220px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1.5rem, 4vw, 3rem) 0;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: linear-gradient(180deg, rgba(26, 22, 40, 0.94) 0%, rgba(17, 14, 27, 0.96) 100%);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: clamp(1.75rem, 4vw, 2.5rem);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(14px);
+}
+
+.auth-card__eyebrow {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #b79eff;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.auth-card__title {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0 0 0.4rem;
+}
+
+.auth-card__subtitle {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  margin-bottom: 1.6rem;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  margin-bottom: 1.1rem;
+}
+
+.auth-label {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.auth-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-card input[type="text"],
+.auth-card input[type="email"],
+.auth-card input[type="password"] {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0.65rem 0.95rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  color: var(--text-main);
+  font-size: 0.95rem;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.auth-card input.has-toggle {
+  padding-right: 2.75rem;
+}
+
+.auth-card input:focus-visible {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(139, 108, 246, 0.25);
+}
+
+.auth-toggle-btn {
+  position: absolute;
+  right: 0.5rem;
+  background: transparent;
+  border: 0;
+  color: var(--text-muted);
+  padding: 0.35rem;
+  border-radius: 8px;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.auth-toggle-btn:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.auth-help {
+  font-size: 0.79rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.auth-rules {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+  margin-bottom: 1.15rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.auth-rules summary {
+  cursor: pointer;
+  color: var(--text-main);
+  font-weight: 500;
+}
+
+.auth-rules ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.auth-submit {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 10px;
+  font-weight: 600;
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  margin-top: 0.35rem;
+}
+
+.auth-submit:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.auth-error,
+.auth-card .errorlist {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  background: var(--danger-bg);
+  border-left: 3px solid var(--danger-border);
+  color: var(--danger-text);
+  font-size: 0.82rem;
+}
+
+.auth-switch {
+  margin-top: 1.35rem;
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.auth-switch a {
+  color: #c4b5fd;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.auth-switch a:hover {
+  text-decoration: underline;
+}
+
+

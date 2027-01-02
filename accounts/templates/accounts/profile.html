@@ -1,7 +1,10 @@
 ﻿{% extends "base.html" %}
 {% block title %}Perfil · News X Forum{% endblock %}
 {% block content %}
-<h1 class="mb-3">Perfil</h1>
+<div class="page-header">
+  <h1 class="page-header__title">Perfil</h1>
+  <a class="btn btn-secondary btn-sm" href="{% url 'news:list' %}">Volver a noticias</a>
+</div>
 
 <div class="card mb-4">
   <p class="mb-2"><span class="text-muted">Usuario:</span> <strong>{{ user.username }}</strong></p>
@@ -10,7 +13,7 @@
     <span class="text-muted">Acceso premium:</span>
     {% if access.has_premium %}
       <span class="status-success">Activo</span>
-      {% if access.premium_since %}<span class="text-muted small">(desde {{ access.premium_since|date:"Y-m-d H:i" }})</span>{% endif %}
+      {% if access.premium_since %}<span class="text-muted small meta-line">(desde {{ access.premium_since|date:"Y-m-d H:i" }})</span>{% endif %}
     {% else %}
       <span class="badge text-bg-secondary">No activo</span>
     {% endif %}
@@ -31,7 +34,7 @@
       {% for order in orders %}
         <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
           <div>
-            <div><strong>Orden #{{ order.pk }}</strong> <span class="text-muted small">· {{ order.created_at|date:"Y-m-d H:i" }}</span></div>
+            <div><strong>Orden #{{ order.pk }}</strong> <span class="text-muted small meta-line">· {{ order.created_at|date:"Y-m-d H:i" }}</span></div>
             <div class="small text-muted">
               {{ order.amount_cents }} {{ order.get_status_display }}
               {% if order.news %}· {{ order.news.title|truncatechars:60 }}{% endif %}

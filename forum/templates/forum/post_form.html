@@ -1,11 +1,14 @@
 {% extends "base.html" %}
-{% block title %}Nuevo post ? Foro ? News X Forum{% endblock %}
+{% block title %}Nuevo post · Foro · News X Forum{% endblock %}
 {% block content %}
-<h1 class="mb-3">Crear un post en el foro</h1>
+<div class="page-header">
+  <h1 class="page-header__title">Crear un post en el foro</h1>
+  <a class="btn btn-secondary btn-sm" href="{% url 'forum:list' %}">Cancelar</a>
+</div>
 
 {% if news %}
   <div class="alert alert-info">
-    Este post quedar? vinculado a: <strong>{{ news.title }}</strong>
+    Este post quedará vinculado a: <strong>{{ news.title }}</strong>
   </div>
 {% endif %}
 
@@ -18,7 +21,7 @@
     {{ form.as_p }}
     <div class="d-flex gap-2 flex-wrap">
       <button type="submit" class="btn btn-primary">Crear post</button>
-      <a class="btn btn-secondary" href="{% url 'forum:list' %}">Cancelar</a>
+      <a class="btn btn-secondary" href="{% url 'forum:list' %}">Volver al foro</a>
     </div>
   </form>
 </div>

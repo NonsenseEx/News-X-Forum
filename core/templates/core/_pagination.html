@@ -1,0 +1,34 @@
+{% if page_obj.paginator.num_pages > 1 %}
+  <div class="mt-4">
+    <p class="pagination-status" aria-live="polite">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</p>
+    <nav aria-label="{{ pagination_label|default:'Paginación' }}">
+      <ul class="pagination-controls">
+        {% if page_obj.has_previous %}
+          <li>
+            <a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" rel="prev" aria-label="Página anterior">Anterior</a>
+          </li>
+        {% else %}
+          <li><span class="page-link" aria-disabled="true">Anterior</span></li>
+        {% endif %}
+
+        {% for number in page_range %}
+          {% if number == page_obj.paginator.ELLIPSIS %}
+            <li><span class="page-link" aria-hidden="true">&hellip;</span></li>
+          {% elif number == page_obj.number %}
+            <li><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ number }}" aria-current="page">{{ number }}</a></li>
+          {% else %}
+            <li><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ number }}" aria-label="Página {{ number }}">{{ number }}</a></li>
+          {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+          <li>
+            <a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}" rel="next" aria-label="Página siguiente">Siguiente</a>
+          </li>
+        {% else %}
+          <li><span class="page-link" aria-disabled="true">Siguiente</span></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+{% endif %}

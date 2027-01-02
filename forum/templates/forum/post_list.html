@@ -1,40 +1,30 @@
 {% extends "base.html" %}
-{% block title %}Foro ? News X Forum{% endblock %}
+{% block title %}Foro · News X Forum{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-  <h1 class="mb-0">Foro</h1>
+<div class="page-header">
+  <h1 class="page-header__title">Foro</h1>
   {% if user.is_authenticated %}
     <a class="btn btn-primary" href="{% url 'forum:create' %}">Nuevo post</a>
   {% else %}
-    <a class="btn btn-secondary" href="{% url 'accounts:login' %}?next={% url 'forum:create' %}">Inicia sesi?n para publicar</a>
+    <a class="btn btn-secondary" href="{% url 'accounts:login' %}?next={% url 'forum:create' %}">Inicia sesión para publicar</a>
   {% endif %}
 </div>
 
 {% for post in page_obj %}
-  <div class="card mb-2">
+  <div class="card mb-3">
     <h2 class="h5 mb-1">
       {% if post.is_pinned %}<span class="badge text-bg-info me-1">Fijado</span>{% endif %}
       {% if post.is_locked %}<span class="badge text-bg-secondary me-1">Cerrado</span>{% endif %}
       <a href="{% url 'forum:detail' post.pk %}">{{ post.title }}</a>
     </h2>
-    <p class="text-muted small mb-0">
-      por {{ post.author.username }} ? {{ post.created_at|date:"Y-m-d H:i" }}
-      {% if post.news %} ? sobre <a href="{% url 'news:detail' post.news.pk %}">{{ post.news.title|truncatechars:60 }}</a>{% endif %}
+    <p class="meta-line mb-0">
+      por {{ post.author.username }} · {{ post.created_at|date:"Y-m-d H:i" }}
+      {% if post.news %} · sobre <a href="{% url 'news:detail' post.news.pk %}">{{ post.news.title|truncatechars:60 }}</a>{% endif %}
     </p>
   </div>
 {% empty %}
-  <p class="text-muted">A?n no hay posts.</p>
+  <p class="text-muted">Aún no hay posts.</p>
 {% endfor %}
 
-<nav aria-label="Paginaci?n del foro" class="mt-4">
-  <ul class="pagination">
-    {% if page_obj.has_previous %}
-      <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a></li>
-    {% endif %}
-    <li class="page-item disabled"><span class="page-link">P?gina {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
-    {% if page_obj.has_next %}
-      <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a></li>
-    {% endif %}
-  </ul>
-</nav>
+{% include "core/_pagination.html" %}
 {% endblock %}

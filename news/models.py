@@ -46,9 +46,9 @@ class Comment(models.Model):
 
 class Reaction(models.Model):
     class Value(models.TextChoices):
-        HEART = "heart", "Coraz?n"
-        BROKEN = "broken_heart", "Coraz?n roto"
-        PURPLE = "purple_heart", "Coraz?n morado"
+        HEART = "heart", "Corazón"
+        BROKEN = "broken_heart", "Corazón roto"
+        PURPLE = "purple_heart", "Corazón morado"
 
     news = models.ForeignKey(
         News,

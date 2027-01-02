@@ -8,35 +8,49 @@
 {% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+<div class="page-header">
   <div>
-    <h1 class="mb-0">{% if active_category %}Noticias de {{ active_category.label }}{% else %}Últimas noticias{% endif %}</h1>
+    <h1 class="page-header__title">{% if active_category %}Noticias de {{ active_category.label }}{% else %}Últimas noticias{% endif %}</h1>
     {% if selected_category %}
-      <p class="text-muted small mb-0">
+      <p class="page-header__subtitle">
         Filtrando por <strong>{{ active_category.label|default:selected_category }}</strong>
         · <a href="{% url 'core:home' %}">ver todas</a>
       </p>
     {% endif %}
   </div>
-  <a class="btn btn-outline-primary btn-sm" href="{% url 'news:list' %}{% if selected_category %}?category={{ selected_category|urlencode }}{% endif %}">Ver catálogo completo</a>
+  <a class="btn btn-primary btn-sm page-header__action" href="{% url 'news:list' %}{% if selected_category %}?category={{ selected_category|urlencode }}{% endif %}">Ver catálogo completo</a>
 </div>
 
-{% include "news/_bento_grid.html" with news_items=latest_news featured_first=True %}
+{% include "news/_bento_grid.html" with news_items=latest_news %}
 
-<hr class="my-5">
+<hr class="section-divider">
 
-<h2 class="mb-3">Últimos posts del foro</h2>
-<ul class="list-group">
-  {% for post in latest_posts %}
-    <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
-      <div>
-        <a href="{% url 'forum:detail' post.pk %}">{{ post.title }}</a>
-        <div class="small text-muted">por {{ post.author.username }}{% if post.news %} · sobre <a href="{% url 'news:detail' post.news.pk %}">{{ post.news.title|truncatechars:50 }}</a>{% endif %}</div>
-      </div>
-      {% if post.is_pinned %}<span class="badge text-bg-info">Fijado</span>{% endif %}
-    </li>
-  {% empty %}
-    <li class="list-group-item text-muted">Aún no hay posts en el foro.</li>
-  {% endfor %}
-</ul>
+<div class="page-header">
+  <div>
+    <h2 class="page-header__title">Últimos posts del foro</h2>
+    <p class="page-header__subtitle">Conversaciones recientes de la comunidad.</p>
+  </div>
+  <a class="btn btn-secondary btn-sm page-header__action" href="{% url 'forum:list' %}">Ir al foro</a>
+</div>
+
+{% if latest_posts %}
+  <ul class="list-group forum-list">
+    {% for post in latest_posts %}
+      <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
+        <div>
+          <a class="forum-list__title" href="{% url 'forum:detail' post.pk %}">{{ post.title }}</a>
+          <div class="meta-line mt-1">por {{ post.author.username }}{% if post.news %} · sobre <a href="{% url 'news:detail' post.news.pk %}">{{ post.news.title|truncatechars:50 }}</a>{% endif %}</div>
+        </div>
+        {% if post.is_pinned %}<span class="badge text-bg-info">Fijado</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="empty-state" role="status">
+    <p class="empty-state__eyebrow">Foro</p>
+    <h3 class="empty-state__title">Todavía no hay conversaciones</h3>
+    <p class="empty-state__text">Cuando se publique el primer hilo, aparecerá aquí.</p>
+    <a class="btn btn-primary btn-sm" href="{% url 'forum:create' %}">Abrir el primer hilo</a>
+  </div>
+{% endif %}
 {% endblock %}

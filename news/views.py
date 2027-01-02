@@ -1,3 +1,5 @@
+from urllib.parse import quote
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
@@ -7,6 +9,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from payments.models import UserAccess
 
+from .bento import bento_layout
 from .categories import resolve_category
 from .forms import CommentForm
 from .models import News, Reaction
@@ -28,16 +31,24 @@ def news_list(request):
     elif raw_category:
         queryset = queryset.filter(category=raw_category)
 
-    paginator = Paginator(queryset, 10)
+    paginator = Paginator(queryset, 8)
     page_obj = paginator.get_page(request.GET.get("page"))
+    selected_category = active_category.slug if active_category else raw_category
+    featured_first = page_obj.number == 1
     return render(
         request,
         "news/news_list.html",
         {
             "page_obj": page_obj,
-            "selected_category": active_category.slug if active_category else raw_category,
+            "page_range": paginator.get_elided_page_range(
+                number=page_obj.number, on_each_side=1, on_ends=1
+            ),
+            "pagination_query": f"category={quote(selected_category)}" if selected_category else "",
+            "pagination_label": "Paginación de noticias",
+            "selected_category": selected_category,
             "active_category": active_category,
-            "featured_first": page_obj.number == 1,
+            "featured_first": featured_first,
+            **bento_layout(len(page_obj), featured_first),
         },
     )
 
@@ -50,7 +61,7 @@ def news_detail(request, pk):
 
     if request.method == "POST":
         if not request.user.is_authenticated:
-            messages.error(request, "Debes iniciar sesi?n para comentar.")
+            messages.error(request, "Debes iniciar sesión para comentar.")
             return redirect("accounts:login")
 
         if not has_premium_access:
@@ -103,24 +114,24 @@ def react_to_news(request, pk):
     valid_values = {choice for choice, _ in Reaction.Value.choices}
 
     if value not in valid_values:
-        messages.error(request, "Reacci?n no v?lida.")
+        messages.error(request, "Reacción no válida.")
         return redirect("news:detail", pk=news.pk)
 
     has_premium_access = _has_premium(request.user)
     if value == Reaction.Value.PURPLE and not has_premium_access:
-        messages.error(request, "El coraz?n morado es exclusivo para usuarios premium.")
+        messages.error(request, "El corazón morado es exclusivo para usuarios premium.")
         return redirect("payments:checkout_news", news_pk=news.pk)
 
     existing = Reaction.objects.filter(news=news, user=request.user).first()
     if existing and existing.value == value:
         existing.delete()
-        messages.success(request, "Reacci?n quitada.")
+        messages.success(request, "Reacción quitada.")
     elif existing:
         existing.value = value
         existing.save(update_fields=["value"])
-        messages.success(request, "Reacci?n actualizada.")
+        messages.success(request, "Reacción actualizada.")
     else:
         Reaction.objects.create(news=news, user=request.user, value=value)
-        messages.success(request, "Reacci?n registrada.")
+        messages.success(request, "Reacción registrada.")
 
     return redirect("news:detail", pk=news.pk)
